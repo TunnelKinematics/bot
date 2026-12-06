@@ -10,7 +10,8 @@ DESCRIPTION = get_package_share_path('bot_description') / 'launch' / 'descriptio
 FOXGLOVE = {
     'port': 8765,
     'address': '0.0.0.0',
-    'topic_whitelist': ['^/lidar/(points|imu)$', '^/slam/(odom|cloud)$', '^/robot_description$', '^/tf(_static)?$'],
+    'topic_whitelist': ['^/lidar/(points|imu)$', '^/slam/(odom|cloud)$', '^/robot_description$', '^/tf(_static)?$',
+                        '^/thermal/image_raw$', '^/oak/rgb/image_raw/compressed$'],
 }
 
 
@@ -20,9 +21,14 @@ def generate_launch_description():
                               description='base_link -> lidar_link as "x y z roll pitch yaw" (m, rad)'),
         DeclareLaunchArgument('foxglove', default_value='true', choices=['true', 'false']),
         DeclareLaunchArgument('slam', default_value='true', choices=['true', 'false']),
+        DeclareLaunchArgument('thermal', default_value='true', choices=['true', 'false']),
+        DeclareLaunchArgument('oak', default_value='true', choices=['true', 'false']),
         IncludeLaunchDescription(str(DESCRIPTION)),
         IncludeLaunchDescription(str(LAUNCH / 'lidar.launch.py')),
         IncludeLaunchDescription(str(LAUNCH / 'slam.launch.py'), condition=IfCondition(LaunchConfiguration('slam'))),
+        IncludeLaunchDescription(
+            str(LAUNCH / 'thermal.launch.py'), condition=IfCondition(LaunchConfiguration('thermal'))),
+        IncludeLaunchDescription(str(LAUNCH / 'camera.launch.py'), condition=IfCondition(LaunchConfiguration('oak'))),
         Node(
             package='foxglove_bridge', executable='foxglove_bridge', name='foxglove_bridge',
             output='screen', parameters=[FOXGLOVE], condition=IfCondition(LaunchConfiguration('foxglove'))),

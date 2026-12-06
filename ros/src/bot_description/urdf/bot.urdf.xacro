@@ -10,6 +10,8 @@
   <link name="base_link"/>
   <link name="lidar_link"/>
   <link name="lidar_imu_link"/>
+  <link name="thermal_link"/>
+  <link name="oak_link"/>
 
   <joint name="lidar_joint" type="fixed">
     <parent link="base_link"/>
@@ -21,5 +23,17 @@
     <parent link="lidar_link"/>
     <child link="lidar_imu_link"/>
     <origin xyz="-0.007698 -0.014655 0.00667"/>
+  </joint>
+
+  <joint name="thermal_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="thermal_link"/>
+    <origin xyz="0 0 0"/>
+  </joint>
+
+  <joint name="oak_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="oak_link"/>
+    <origin xyz="0 0 0"/>
   </joint>
 </robot>

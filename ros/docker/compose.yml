@@ -17,4 +17,6 @@ services:
     device_cgroup_rules:
       - "c 166:* rmw" # ttyACM
       - "c 188:* rmw" # ttyUSB
+      - "c 81:* rmw"
+      - "c 189:* rmw"
     command: bash -c "colcon build --symlink-install && . install/setup.bash && exec ros2 launch bot_bringup robot.launch.py"

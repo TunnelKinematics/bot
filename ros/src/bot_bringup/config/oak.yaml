@@ -1,0 +1,4 @@
+/**:
+  ros__parameters:
+    camera:
+      i_pipeline_type: RGB
