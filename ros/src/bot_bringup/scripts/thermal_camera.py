@@ -21,6 +21,7 @@ def main():
             ok, frame = cap.read()
             if not ok:
                 raise RuntimeError(f'cannot read {device}')
+            frame = frame[:120]  # PureThermal appends two telemetry rows to the Lepton's 160x120 image
             h, w = frame.shape
             msg = Image(height=h, width=w, encoding='mono16', step=2 * w, data=frame.tobytes())
             msg.header.frame_id = 'thermal_link'

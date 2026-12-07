@@ -9,8 +9,8 @@
   built into `/opt/slam` from a pinned commit), `slam_odom`, which re-expresses its IMU pose as `base_link`, and the
   static `map → odom`.
 - `thermal.launch.py` unless `thermal:=false`: `thermal_camera.py`, raw 16-bit Lepton frames from `/dev/thermal`.
-- `camera.launch.py` unless `oak:=false`: `depthai_ros_driver` for the OAK-1 Max (RGB pipeline) and its
-  `robot_state_publisher` for the frames under `oak_link`, whose URDF is remapped to `/oak/robot_description`.
+- `camera.launch.py` unless `oak:=false`: `depthai_ros_driver` for the OAK-1 Max (RGB pipeline), JPEG-encoded
+  on the device.
 - `foxglove_bridge` on port 8765 unless `foxglove:=false`, serving `/lidar/points`, `/lidar/imu`, `/slam/odom`,
   `/slam/cloud`, `/thermal/image_raw`, `/oak/rgb/image_raw/compressed`, `/robot_description`, `/tf` and `/tf_static`.
 
@@ -50,7 +50,7 @@ starts at minus the mount offset rather than exactly at zero.
 ```
 map ──► odom ──► base_link ──► lidar_link ──► lidar_imu_link
                      ├──► thermal_link
-                     └──► oak_link ──► oak ──► oak_rgb_camera_frame ──► oak_rgb_camera_optical_frame
+                     └──► oak_link ──► oak_rgb_camera_optical_frame
 ```
 
 | Transform                     | Owner                                                   |
@@ -60,7 +60,7 @@ map ──► odom ──► base_link ──► lidar_link ──► lidar_imu_
 | `base_link → lidar_link`      | `robot_state_publisher`, from `mount`                   |
 | `lidar_link → lidar_imu_link` | `robot_state_publisher`, factory offset (-0.007698, -0.014655, 0.00667) m |
 | `base_link → thermal_link`, `base_link → oak_link` | `robot_state_publisher`, placeholder identity    |
-| `oak_link → oak_*`            | `oak_state_publisher` (`depthai_descriptions`, model `OAK-1`) |
+| `oak_link → oak_rgb_camera_optical_frame` | `robot_state_publisher`, REP 103 optical rotation      |
 
 Point-LIO estimates the IMU (`lidar_imu_link`) pose; `slam_odom` composes it with `lidar_imu_link → base_link`
 from TF, so a changed `mount` needs no SLAM config change. REP 103/105: x forward, y left, z up, SI units.
